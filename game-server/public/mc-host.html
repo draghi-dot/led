@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>MC Host</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { background:#111; color:#fff; font-family:monospace; display:flex; justify-content:center; align-items:center; min-height:100vh; }
+    .wrap { text-align:center; padding:24px; width:100%; max-width:340px; }
+    h1 { color:#00ff41; font-size:18px; letter-spacing:3px; margin-bottom:32px; }
+    .count-row { display:flex; align-items:center; justify-content:center; gap:24px; margin-bottom:12px; }
+    .btn { background:#222; color:#fff; border:2px solid #444; border-radius:10px; padding:18px 30px; font-size:26px; font-family:monospace; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    .btn:active { background:#333; }
+    .count { color:#00ff41; font-size:52px; font-weight:bold; min-width:60px; }
+    .sub { color:#555; font-size:13px; margin-bottom:32px; letter-spacing:1px; }
+    .start { background:#004400; border:2px solid #00ff41; color:#00ff41; font-size:18px; padding:20px; letter-spacing:3px; width:100%; border-radius:10px; font-family:monospace; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    .start:active { background:#006600; }
+    .status { color:#555; margin-top:20px; font-size:12px; letter-spacing:1px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🪑 MUSICAL CHAIRS</h1>
+  <div class="count-row">
+    <button class="btn" ontouchstart="" onclick="change(-1)">−</button>
+    <div class="count" id="count">3</div>
+    <button class="btn" ontouchstart="" onclick="change(1)">+</button>
+  </div>
+  <div class="sub" id="sub">3 players · 2 chairs</div>
+  <button class="btn start" ontouchstart="" onclick="startGame()">▶ START GAME</button>
+  <div class="status" id="status">Connecting…</div>
+</div>
+<script>
+  let count = 3
+  let ws, reconnectTimer
+
+  function connect() {
+    ws = new WebSocket('ws://' + location.hostname + ':3001')
+    ws.onopen  = () => status('Ready ✓')
+    ws.onclose = () => { status('Disconnected — retrying…'); reconnectTimer = setTimeout(connect, 2000) }
+    ws.onerror = () => ws.close()
+  }
+  function status(s) { document.getElementById('status').textContent = s }
+
+  function change(d) {
+    count = Math.min(5, Math.max(2, count + d))
+    document.getElementById('count').textContent = count
+    document.getElementById('sub').textContent = count + ' players · ' + (count - 1) + ' chair' + (count - 1 === 1 ? '' : 's')
+  }
+
+  function startGame() {
+    if (!ws || ws.readyState !== 1) return status('Not connected!')
+    ws.send(JSON.stringify({ type: 'mc_start', count }))
+    status('Started! (' + count + ' players)')
+  }
+
+  connect()
+</script>
+</body>
+</html>
