@@ -1,0 +1,6 @@
+{
+    "send_port": 5006,
+    "recv_port": 5005,
+    "device_ip": "127.0.0.1",
+    "last_used_ports": []
+}
